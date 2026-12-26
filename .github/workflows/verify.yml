@@ -1,0 +1,81 @@
+name: verify (report only)
+
+# 只报告、不拦截合并：本仓未启用分支保护 / required status checks
+# （团队决策 2026-12-26：开分支保护不利于团队协作）。
+# 红叉用于提示 PR 作者与 reviewer，不阻塞任何合并动作。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mechanism:
+    name: M0 机制验证 (contract -> unit -> services -> e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          # 本机 3.14；代码仅 stdlib + from __future__ annotations，无版本敏感 API
+          python-version: '3.13'
+
+      - name: Show toolchains
+        run: |
+          python3 --version
+          rustc --version
+          cargo --version
+
+      - name: Cache cargo registry and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      # run.sh 内部是 cargo --offline：CI 首次运行需先把 crates 拉进 CARGO_HOME，
+      # 否则离线编译必然失败。这是全流程唯一需要联网的步骤。
+      - name: Prefetch crates for offline build
+        run: cargo fetch --locked --manifest-path rust/Cargo.toml
+
+      - name: Run verify/run.sh
+        id: verify
+        run: |
+          rc=0
+          bash verify/run.sh > /tmp/zi-verify.log 2>&1 || rc=$?
+          cat /tmp/zi-verify.log
+          cp /tmp/zi-verify.log run/zi-verify.log || true
+          {
+            echo "## zervi-intelligence M0 机制验证"
+            echo ""
+            echo '```'
+            grep -E '(PASS|FAIL|===|失败项|服务启动失败)' /tmp/zi-verify.log || true
+            echo '```'
+            echo ""
+            echo "退出码：$rc（本检查仅报告，不阻塞合并）"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zi-verify-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            run/*.jsonl
+            run/*.log
+          if-no-files-found: warn
+          retention-days: 14
