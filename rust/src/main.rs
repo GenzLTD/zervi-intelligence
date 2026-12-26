@@ -84,7 +84,7 @@ async fn digest_endpoint(State(st): State<Arc<AppState>>) -> impl IntoResponse {
                 "tools":st.contract.tools.iter().map(|t|t.name.clone()).collect::<Vec<_>>()}))
 }
 
-fn deny(st: &AppState, trace: &str, tool: &str, tier: &str, decision: &str,
+fn deny(trace: &str, tool: &str, tier: &str, decision: &str,
         rid: Value, code: i64, msg: &str, status: u16) -> Response {
     audit("gateway", trace, tool, tier, decision, "gateway", json!({"code":code}));
     let mut b = Response::builder()
@@ -143,7 +143,7 @@ async fn mcp(State(st): State<Arc<AppState>>, headers: HeaderMap, body: Bytes) -
     let trace = trace_id(&headers);
     let v: Value = match serde_json::from_slice(&body) {
         Ok(v) => v,
-        Err(e) => return deny(&st, &trace, "-", "-", "parse-error", Value::Null, -32700, &format!("parse error: {e}"), 400),
+        Err(e) => return deny(&trace, "-", "-", "parse-error", Value::Null, -32700, &format!("parse error: {e}"), 400),
     };
     let rid = v.get("id").cloned().unwrap_or(Value::Null);
     let method = v.get("method").and_then(Value::as_str).unwrap_or("");
@@ -151,38 +151,38 @@ async fn mcp(State(st): State<Arc<AppState>>, headers: HeaderMap, body: Bytes) -
 
     // ---- stateless core ----------------------------------------------------
     if headers.contains_key("mcp-session-id") {
-        return deny(&st, &trace, "-", "-", "stateless-denied", rid, -32000,
+        return deny(&trace, "-", "-", "stateless-denied", rid, -32000,
                     "stateless protocol: Mcp-Session-Id header is forbidden", 403);
     }
     if method == "initialize" || method == "notifications/initialized" {
-        return deny(&st, &trace, "-", "-", "stateless-denied", rid, -32001,
+        return deny(&trace, "-", "-", "stateless-denied", rid, -32001,
                     "stateless protocol: initialize handshake removed", 403);
     }
     if let Some(pv) = headers.get("mcp-protocol-version") {
         if pv.as_bytes() != b"2026-07-28" {
-            return deny(&st, &trace, "-", "-", "version-denied", rid, -32002,
+            return deny(&trace, "-", "-", "version-denied", rid, -32002,
                         "unsupported MCP-Protocol-Version", 403);
         }
     }
     let mcp_method = match headers.get("mcp-method").and_then(|x| x.to_str().ok()) {
         Some(s) => s.to_string(),
-        None => return deny(&st, &trace, "-", "-", "missing-header", rid, -32003,
+        None => return deny(&trace, "-", "-", "missing-header", rid, -32003,
                             "missing Mcp-Method header (required for gateway routing)", 403),
     };
     if mcp_method != method {
-        return deny(&st, &trace, "-", "-", "header-drift", rid, -32004,
+        return deny(&trace, "-", "-", "header-drift", rid, -32004,
                     "Mcp-Method header != JSON-RPC method", 403);
     }
     if method == "tools/list" || method == "server/discover" {
         audit("gateway", &trace, method, "-", "passthrough", "gateway", json!({}));
         let raw = match forward(&st, &headers, &serde_json::to_vec(&v).unwrap()).await {
             Ok(r) => r,
-            Err(e) => return deny(&st, &trace, method, "-", "upstream-error", rid, -32040, &e, 502),
+            Err(e) => return deny(&trace, method, "-", "upstream-error", rid, -32040, &e, 502),
         };
         return to_response(raw, "gateway,orchestration", &[]);
     }
     if method != "tools/call" {
-        return deny(&st, &trace, "-", "-", "method-not-found", rid, -32601,
+        return deny(&trace, "-", "-", "method-not-found", rid, -32601,
                     &format!("method not found: {method}"), 403);
     }
 
@@ -190,21 +190,21 @@ async fn mcp(State(st): State<Arc<AppState>>, headers: HeaderMap, body: Bytes) -
     let name = params.get("name").and_then(Value::as_str).unwrap_or("");
     let hdr_name = headers.get("mcp-name").and_then(|x| x.to_str().ok()).unwrap_or("");
     if hdr_name != name {
-        return deny(&st, &trace, name, "-", "header-drift", rid, -32005,
+        return deny(&trace, name, "-", "header-drift", rid, -32005,
                     "Mcp-Name header != params.name", 403);
     }
     let tool = match st.contract.tool(name) {
         Some(t) => t.clone(),
-        None => return deny(&st, &trace, name, "-", "whitelist-denied", rid, -32030,
+        None => return deny(&trace, name, "-", "whitelist-denied", rid, -32030,
                             &format!("tool not in contract whitelist: {name}"), 403),
     };
     if tool.mcp_method != "tools/call" || tool.mcp_name != name {
-        return deny(&st, &trace, name, &tool.risk_tier, "whitelist-denied", rid, -32030,
+        return deny(&trace, name, &tool.risk_tier, "whitelist-denied", rid, -32030,
                     "catalog mcpMethod/mcpName do not match routing headers", 403);
     }
     let tier = tool.risk_tier.as_str();
     if tier == "R4" {
-        return deny(&st, &trace, name, tier, "denied:r4", rid, -32020,
+        return deny(&trace, name, tier, "denied:r4", rid, -32020,
                     "R4 tools are never exposed to agents", 403);
     }
     let idem = params.get("arguments")
@@ -213,7 +213,7 @@ async fn mcp(State(st): State<Arc<AppState>>, headers: HeaderMap, body: Bytes) -
         .or_else(|| params.get("idempotencyKey").and_then(Value::as_str))
         .map(str::to_string);
     if tool.requires_idempotency_key && idem.is_none() {
-        return deny(&st, &trace, name, tier, "missing-idempotency", rid, -32021,
+        return deny(&trace, name, tier, "missing-idempotency", rid, -32021,
                     "R3 tool requires idempotencyKey", 403);
     }
     if let Some(k) = &idem {
@@ -227,7 +227,7 @@ async fn mcp(State(st): State<Arc<AppState>>, headers: HeaderMap, body: Bytes) -
     // ---- cross-language requestState HMAC (Python signs, Rust verifies) -----
     if let Some(tok) = params.get("requestState").and_then(Value::as_str) {
         if let Err(e) = verify_state(tok, &st.secret) {
-            return deny(&st, &trace, name, tier, "hmac-denied", rid, -32012, &e, 403);
+            return deny(&trace, name, tier, "hmac-denied", rid, -32012, &e, 403);
         }
         audit("gateway", &trace, name, tier, "hmac-verified", "gateway", json!({}));
     }
@@ -243,7 +243,7 @@ async fn mcp(State(st): State<Arc<AppState>>, headers: HeaderMap, body: Bytes) -
     let fwd = serde_json::to_vec(&out).unwrap();
     let raw = match forward(&st, &headers, &fwd).await {
         Ok(r) => r,
-        Err(e) => return deny(&st, &trace, name, tier, "upstream-error", rid, -32040, &e, 502),
+        Err(e) => return deny(&trace, name, tier, "upstream-error", rid, -32040, &e, 502),
     };
     audit("gateway", &trace, name, tier, "forwarded", "gateway",
           json!({"idempotencyKey":idem, "status":raw.status}));

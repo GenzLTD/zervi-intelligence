@@ -2,7 +2,7 @@
 
 新仓 M0 最小切片：**验证「契约真源 + MCP 2026-07-28 无状态治理机制」是否真能跨 Python / Rust 跑通**，而不是先堆框架或接真实 LLM。
 
-依据：`.review/STACK_DECISION_ZERVI_INTELLIGENCE.md`（语言栈研判）与 `.review/PR_REVIEW.md`（老仓治理缺口）。
+依据：`docs/MECHANISM.md`（机制落地说明）、`contracts/README.md`（契约真源口径）与路线决议 Issue #1（语言栈研判、老仓治理缺口与 D1~D5 决议跟踪）。
 
 ## 架构（三层分工，边界是协议不是语言）
 
@@ -28,7 +28,7 @@ requestState HMAC 校验          InputRequiredResult             M1 再决定�
 ./verify/run.sh
 ```
 
-一键完成：Python 契约校验 → Python 11 项单测 → Rust 离线 `cargo test`（7 项）→ 启动两个服务 → 26 项端到端验证 → 自动清理进程与端口。依赖仅 Python 3.14 标准库 + Rust 1.99 已缓存 crates（`--offline` 可编译），无需联网、无需 Docker。
+一键完成：Python 契约校验 → Python 11 项单测 → Rust 离线 `cargo test`（7 项）→ 启动两个服务 → 26 项端到端验证 → 自动清理进程与端口。依赖仅 Python 3.13+ 标准库 + Rust 1.95+；首次运行前若本地 crate 缓存不完整，先执行一次 `cargo fetch --locked --manifest-path rust/Cargo.toml`，此后 `--offline` 可编译，无需 Docker。
 
 手工启动：
 
@@ -80,4 +80,4 @@ curl -H 'Mcp-Method: tools/list' -H 'Content-Type: application/json' \
 
 ## 许可证
 
-未定（M0 验证仓）。若按老仓 cw 的 Apache-2.0 走，需显式补 `LICENSE`；不要默认沿用 GitCode 页面标注的 GPL-3.0。
+本项目采用 Apache-2.0 许可证，详见 `LICENSE`（与老仓 cw 保持一致，不沿用 GitCode 页面标注的 GPL-3.0）。
