@@ -20,7 +20,7 @@ requestState HMAC 校验          InputRequiredResult             M1 再决定�
 
 - **Python 主导**：契约校验器、治理内核、无状态 MCP 端点、MRTR 审批往返（纯标准库，可平滑换成 LangGraph interrupt ↔ MCP elicitation）。
 - **Rust 数据面**：`axum + tokio` 网关，按 `Mcp-Method` / `Mcp-Name` 头做契约白名单路由、网关侧幂等去重、校验 Python 签发的 `requestState` HMAC。
-- **Java 不扩张**：`accountbook.read` 只是 `java-readonly` 层的双读 stub，M0 不写账务内核。
+- **Java 不扩张**：`accountbook.read` 的 `java-readonly` 层接真实 cw 脱敏账套的只读快照（`fixtures/cw-readonly-snapshot.json`，G2 双读导出），M0 仍不写账务内核；实时接口与报表口径待 D3 拍板后在 M1 落地。
 
 ## 快速开始
 

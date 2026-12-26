@@ -130,8 +130,11 @@ def main() -> int:
     check("R0 rag.query 直通执行", s == 200 and "answer" in r.get("structuredContent", {}),
           f"tier={h.get('x-zi-risk-tier')}")
     check("R0 元数据透传 traceparent", r.get("_meta", {}).get("traceparent") == TRACE_ID)
-    s, _, b = tool("accountbook.read", {"accountSetId": "AS-001", "period": "2026-12"}, 9)
-    check("R0 cw 只读双读对照 stub", result(b).get("structuredContent", {}).get("balanced") is True)
+    s, _, b = tool("accountbook.read", {"accountSetId": "2", "period": "2023-02"}, 9)
+    sc = result(b).get("structuredContent", {})
+    check("R0 cw 真实只读双读对照（快照）", s == 200 and sc.get("balanced") is True
+          and sc.get("voucherCount", 0) > 0 and "cw-readonly snapshot" in sc.get("source", ""),
+          f"vouchers={sc.get('voucherCount')} source={sc.get('source', '')[:40]}")
 
     # ---------- 10. MRTR input_required ----------
     args_r2 = {"text": "报销差旅费 100 元", "accountSetId": "AS-001"}

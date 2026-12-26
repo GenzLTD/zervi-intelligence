@@ -46,13 +46,10 @@ def handlers() -> dict:
             "sources": ["contract://tool-catalog.json", "contract://governance.json"],
         }
 
-    def cw_dual_read_stub(args: dict) -> dict:
-        return {
-            "accountSetId": args["accountSetId"],
-            "balanced": True,
-            "lines": [{"subject": "1001", "debit": "0.00", "credit": "0.00"}],
-            "source": "cw-readonly-dual-read (M0 stub; M1 kernel decision pending)",
-        }
+    def cw_dual_read(args: dict) -> dict:
+        """G2: real cw read-only snapshot, not an invented stub."""
+        from zi_cw_readonly import read
+        return read(args["accountSetId"], args.get("period"))
 
     def voucher_propose(args: dict) -> dict:
         return {
@@ -73,7 +70,7 @@ def handlers() -> dict:
                                 "traceId": trace}, sort_keys=True) + "\n")
         return out
 
-    return {"rag_query": rag_query, "cw_dual_read_stub": cw_dual_read_stub,
+    return {"rag_query": rag_query, "cw_dual_read": cw_dual_read,
             "voucher_propose": voucher_propose, "voucher_post": voucher_post}
 
 

@@ -46,7 +46,7 @@
       "name": "accountbook.read",
       "mcpMethod": "tools/call",
       "mcpName": "accountbook.read",
-      "description": "Read-only account book / subject balance snapshot (cw dual-read candidate).",
+      "description": "Read-only account book / subject balance snapshot over a real cw account set (G2 dual-read candidate).",
       "riskTier": "R0",
       "sideEffects": "read",
       "requiresApproval": false,
@@ -70,7 +70,7 @@
         },
         "required": ["accountSetId", "balanced"]
       },
-      "implementation": { "layer": "java-readonly", "handler": "cw_dual_read_stub" }
+      "implementation": { "layer": "java-readonly", "handler": "cw_dual_read" }
     },
     {
       "name": "voucher.propose",
