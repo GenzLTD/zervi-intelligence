@@ -1,0 +1,19 @@
+{
+  "protocolVersion": "2026-07-28",
+  "method": "server/discover",
+  "ttlMs": 300000,
+  "cacheScope": "global",
+  "servers": [
+    {
+      "name": "zervi-intelligence",
+      "mcpPath": "/mcp",
+      "capabilities": ["tools/list", "tools/call"],
+      "tools": ["rag.query", "accountbook.read", "voucher.propose", "voucher.post", "ledger.purge"],
+      "layers": {
+        "orchestration": "python",
+        "gateway": "rust",
+        "deterministicKernel": "java-readonly-cw (dual-read, M1 decision pending)"
+      }
+    }
+  ]
+}

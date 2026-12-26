@@ -1,0 +1,24 @@
+{
+  "sha256": "096bdc0e79e595af3f56341c8d8fa8a185b2ca4fadd84dad063c403743615648",
+  "catalogVersion": "0.1.0",
+  "protocolVersion": "2026-07-28",
+  "toolCount": 5,
+  "tools": [
+    "rag.query",
+    "accountbook.read",
+    "voucher.propose",
+    "voucher.post",
+    "ledger.purge"
+  ],
+  "riskTiers": [
+    "R0",
+    "R2",
+    "R3",
+    "R4"
+  ],
+  "idempotentTools": [
+    "voucher.post",
+    "ledger.purge"
+  ],
+  "requestStateSecretEnv": "ZI_REQUEST_STATE_SECRET"
+}

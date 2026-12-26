@@ -1,0 +1,160 @@
+{
+  "$schema": "./tool-catalog.schema.json",
+  "protocolVersion": "2026-07-28",
+  "catalogVersion": "0.1.0",
+  "server": {
+    "name": "zervi-intelligence",
+    "description": "Stateless MCP 2026-07-28 tool surface for AI-assisted finance. Contract is the single cross-language boundary.",
+    "mcpPath": "/mcp"
+  },
+  "cachePolicy": {
+    "listMethod": "tools/list",
+    "ttlMs": 300000,
+    "cacheScope": "global"
+  },
+  "tools": [
+    {
+      "name": "rag.query",
+      "mcpMethod": "tools/call",
+      "mcpName": "rag.query",
+      "description": "Read-only retrieval over finance policy / voucher knowledge base.",
+      "riskTier": "R0",
+      "sideEffects": "none",
+      "requiresApproval": false,
+      "approvalMode": "none",
+      "requiresIdempotencyKey": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string", "minLength": 1 },
+          "topK": { "type": "integer", "minimum": 1, "maximum": 10 }
+        },
+        "required": ["question"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "answer": { "type": "string" },
+          "sources": { "type": "array" }
+        },
+        "required": ["answer", "sources"]
+      },
+      "implementation": { "layer": "python", "handler": "rag_query" }
+    },
+    {
+      "name": "accountbook.read",
+      "mcpMethod": "tools/call",
+      "mcpName": "accountbook.read",
+      "description": "Read-only account book / subject balance snapshot (cw dual-read candidate).",
+      "riskTier": "R0",
+      "sideEffects": "read",
+      "requiresApproval": false,
+      "approvalMode": "none",
+      "requiresIdempotencyKey": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountSetId": { "type": "string", "minLength": 1 },
+          "period": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$" }
+        },
+        "required": ["accountSetId"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "accountSetId": { "type": "string" },
+          "balanced": { "type": "boolean" },
+          "lines": { "type": "array" }
+        },
+        "required": ["accountSetId", "balanced"]
+      },
+      "implementation": { "layer": "java-readonly", "handler": "cw_dual_read_stub" }
+    },
+    {
+      "name": "voucher.propose",
+      "mcpMethod": "tools/call",
+      "mcpName": "voucher.propose",
+      "description": "Propose a voucher draft from natural language; never posts to ledger.",
+      "riskTier": "R2",
+      "sideEffects": "proposal",
+      "requiresApproval": true,
+      "approvalMode": "single",
+      "requiresIdempotencyKey": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "minLength": 1 },
+          "accountSetId": { "type": "string" }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "draftId": { "type": "string" },
+          "balanced": { "type": "boolean" },
+          "lines": { "type": "array" }
+        },
+        "required": ["draftId", "balanced"]
+      },
+      "implementation": { "layer": "python", "handler": "voucher_propose" }
+    },
+    {
+      "name": "voucher.post",
+      "mcpMethod": "tools/call",
+      "mcpName": "voucher.post",
+      "description": "Post an approved voucher to the ledger. Dual review + idempotency key mandatory.",
+      "riskTier": "R3",
+      "sideEffects": "ledger_write",
+      "requiresApproval": true,
+      "approvalMode": "dual",
+      "requiresIdempotencyKey": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "draftId": { "type": "string", "minLength": 1 },
+          "amount": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]{1,2})?$" },
+          "idempotencyKey": { "type": "string", "minLength": 8 }
+        },
+        "required": ["draftId", "amount", "idempotencyKey"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "voucherNo": { "type": "string" },
+          "posted": { "type": "boolean" },
+          "amount": { "type": "string" }
+        },
+        "required": ["voucherNo", "posted"]
+      },
+      "implementation": { "layer": "python", "handler": "voucher_post" }
+    },
+    {
+      "name": "ledger.purge",
+      "mcpMethod": "tools/call",
+      "mcpName": "ledger.purge",
+      "description": "Destructive ledger operation. Catalogued only to prove R4 denial; never implemented.",
+      "riskTier": "R4",
+      "sideEffects": "destructive",
+      "requiresApproval": true,
+      "approvalMode": "dual",
+      "requiresIdempotencyKey": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": { "confirm": { "type": "string" } },
+        "required": ["confirm"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": { "ok": { "type": "boolean" } },
+        "required": ["ok"]
+      },
+      "implementation": { "layer": "python", "handler": "denied_r4" }
+    }
+  ]
+}

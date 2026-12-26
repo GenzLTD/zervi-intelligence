@@ -1,0 +1,55 @@
+{
+  "version": "0.1.0",
+  "protocolVersion": "2026-07-28",
+  "stateless": {
+    "forbiddenHeaders": ["Mcp-Session-Id", "Mcp-Session-ID"],
+    "forbiddenMethods": ["initialize", "notifications/initialized"],
+    "requiredHeaders": ["Mcp-Method"],
+    "routingHeaders": ["Mcp-Method", "Mcp-Name"],
+    "protocolVersionHeader": "MCP-Protocol-Version"
+  },
+  "riskTiers": {
+    "R0": { "label": "read-only automatic", "autoExecute": true, "approval": "none" },
+    "R1": { "label": "low-risk read with PII", "autoExecute": true, "approval": "none", "audit": true },
+    "R2": { "label": "proposal only, human review", "autoExecute": false, "approval": "single" },
+    "R3": { "label": "pending approval + dual review + pre-trade risk", "autoExecute": false, "approval": "dual", "requiresIdempotencyKey": true },
+    "R4": { "label": "money-moving / destructive, never exposed to agents", "autoExecute": false, "approval": "denied" }
+  },
+  "idempotency": {
+    "argumentName": "idempotencyKey",
+    "enforcedAt": "gateway",
+    "scope": "tool+key",
+    "onReplay": "return original response, do not forward, do not write ledger",
+    "replayHeader": "X-ZI-Idempotent-Replay"
+  },
+  "requestState": {
+    "algorithm": "HMAC-SHA256",
+    "encoding": "base64url(json_payload) + '.' + lowercase_hex(hmac(secret, base64url_payload))",
+    "payloadFields": ["tool", "riskTier", "arguments", "idempotencyKey", "traceId", "rid", "issuedAt"],
+    "minSecretBytes": 32,
+    "secretEnv": "ZI_REQUEST_STATE_SECRET",
+    "newJsonRpcIdOnRetry": true,
+    "neverCache": "requests carrying inputResponses",
+    "multiReplicaNote": "all replicas must share the same secret (>=32 bytes)"
+  },
+  "elicitation": {
+    "resultType": "input_required",
+    "resultClass": "InputRequiredResult",
+    "embeddedUnder": "inputRequests",
+    "method": "elicitation/create",
+    "formModeForbiddenFields": ["password", "passwd", "token", "secret", "apiKey", "api_key", "privateKey", "cardNumber", "cvv", "credentials", "paymentCredential"],
+    "dualReviewRequiresDistinctApprovers": true
+  },
+  "audit": {
+    "format": "jsonl",
+    "layers": ["gateway", "orchestration"],
+    "requiredFields": ["ts", "traceId", "tool", "riskTier", "decision", "actor", "layer"],
+    "traceContextHeaders": ["traceparent", "tracestate", "baggage"],
+    "metaPath": "params._meta"
+  },
+  "whitelist": {
+    "enforcedAt": "gateway",
+    "source": "tool-catalog.json",
+    "matchOn": ["mcpMethod", "mcpName"]
+  }
+}
