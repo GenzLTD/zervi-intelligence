@@ -1,0 +1,9 @@
+# Keep executable scripts and source LF across Windows / Linux so that
+# verify/run.sh works both on Windows Git Bash and inside Linux containers.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
