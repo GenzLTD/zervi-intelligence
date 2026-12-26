@@ -32,13 +32,13 @@ MSYS_NO_PATHCONV=1 docker run --rm \
   -v "$PWD:/workspace" \
   -v "$HOME/.cargo/registry:/usr/local/cargo/registry" \
   -w /workspace rust:1.98 \
-  bash -c 'sed -i "s/\r$//" verify/run.sh; bash ./verify/run.sh'
+  bash -c 'bash ./verify/run.sh'
 ```
 
 说明：
 
 - `-v "$HOME/.cargo/registry:/usr/local/cargo/registry"` 复用宿主机已缓存的 crates，避免每次重新下载。
-- `sed -i "s/\r$//" verify/run.sh` 是历史兼容性兜底：本机 `core.autocrlf=true` 曾把 `verify/run.sh` 检出为 CRLF，容器内会报 `$'\r': command not found`。仓库已补 `.gitattributes`（`*.sh text eol=lf`），重新 clone 后不再需要这行；保留它便于在旧检出上直接跑。
+- `.gitattributes` 已强制 `*.sh text eol=lf`，容器内无需 `sed` 兜底；若旧检出仍是 CRLF，执行 `git checkout --renormalize .` 重新规范化即可。
 - 成功口径：Python 契约校验 OK、Python 单测 11/11、Rust `cargo test` 7/7、端到端 **26/26 PASS**、契约 digest `096bdc0e79e595af...` 不变。
 
 若坚持在 Windows 原生编译 Rust，可改用 MSVC toolchain（`rustup toolchain install stable-x86_64-pc-windows-msvc` + Visual Studio Build Tools），但不作为团队基线。
@@ -50,6 +50,27 @@ MSYS_NO_PATHCONV=1 docker run --rm \
 3. 提 PR 关联 `Issue #1` 对应决策项，说明验证口径（26/26 或具体变更用例）。
 4. CI `verify (report only)` 为**报告型检查**：红叉提示但不拦截合并（团队决策 2026-12-26，M0 阶段协作优先）；进入 M1 接真实账套/密钥前开启 required status checks + 分支保护。
 5. 至少一名组织成员 review 后 squash 合并；不直推 `main`。
+
+### 双账号分工与交叉审批（2026-12-26 团队确认）
+
+两个账号均为 `GenzLTD` 组织 admin 与本仓 admin，权限等价，按凭据能力分工：
+
+| 账号 | 职责 | 凭据要点 |
+|---|---|---|
+| `szpeter2026` | 开发、提交、改动 `.github/workflows/` | OAuth token 含 `workflow` scope，可用 `gh` / HTTPS 推送 workflow 文件 |
+| `zervi-genz` | 交叉审批（Approve）与合并 | OAuth token 无 `workflow` scope，不改 workflow 文件；含 `admin:public_key` |
+
+GitHub 禁止 approve 自己的 PR，因此由 `szpeter2026` 提的 PR 由 `zervi-genz` 审批（反之亦然）：
+
+```bash
+# 以 szpeter2026 提 PR 后，切换审批账号
+gh auth switch --user zervi-genz
+gh pr review <N> -R GenzLTD/zervi-intelligence --approve
+gh pr merge <N> -R GenzLTD/zervi-intelligence --squash
+gh auth switch --user szpeter2026   # 切回开发账号
+```
+
+> 治理提醒：两个账号若由同一人操作，交叉审批只满足「形式双人」，不等于独立第二人复核。进入 M1 接真实账套/密钥前，应把其他组织成员（如 `szjason72`、`8bt8rcrg95-coder`）纳入 required review，并开启分支保护。
 
 ## 已知边界（M0）
 
