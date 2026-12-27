@@ -1,0 +1,273 @@
+{
+  "schemaVersion": "1.0",
+  "manifestVersion": "1.0.0-zi",
+  "description": "权威发布锚点注册表（zervi-intelligence 白标化版本）：与具体技能包目录、具体账套实例解耦，事实源与校验逻辑分离。准则修订时只改本文件，不改校验器代码。",
+  "policy": {
+    "timezone": "Asia/Shanghai",
+    "expiringWindowDays": 90,
+    "authorityPrecedence": [
+      "official_release",
+      "local_ledger",
+      "skill_package"
+    ],
+    "verificationLevels": {
+      "VERIFIED_OFFICIAL": "有官方发布 URL 且已联网核实原文",
+      "VERIFIED_STRUCTURAL": "文号/编号格式与官方目录一致，未逐条核原文",
+      "UNVERIFIED": "仅出现在 SKILL.md，无权威锚点",
+      "STALE": "声明已过有效期或临近失效"
+    },
+    "onAuthorityChange": "更新 anchor 的 effectiveFrom/effectiveUntil 与 claimChecks.expected，重跑校验器并按 FAIL/DRIFT 清单 review 对应 SKILL.md"
+  },
+  "anchors": [
+    {
+      "id": "mof-2026-10",
+      "type": "official_release",
+      "citation": "财政部 税务总局公告2026年第10号",
+      "title": "关于增值税法施行后增值税优惠政策衔接事项的公告",
+      "issuer": "财政部 / 国家税务总局",
+      "url": "https://www.mof.gov.cn/jrttts/202602/t20260203_3983175.htm",
+      "publishedAt": "2026-01-30",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": "2027-12-31",
+      "verifiedAt": "2026-12-27",
+      "verification": "VERIFIED_OFFICIAL",
+      "covers": [
+        "vat.small.threshold.month",
+        "vat.small.threshold.quarter",
+        "vat.small.rate.reduced",
+        "vat.threshold.perTransaction"
+      ]
+    },
+    {
+      "id": "mof-2023-12",
+      "type": "official_release",
+      "citation": "财政部 税务总局公告2023年第12号",
+      "title": "关于进一步支持小微企业和个体工商户发展有关税费政策的公告",
+      "issuer": "财政部 / 国家税务总局",
+      "url": "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210453/content.html",
+      "publishedAt": "2023-08-02",
+      "effectiveFrom": "2023-01-01",
+      "effectiveUntil": "2027-12-31",
+      "verifiedAt": "2026-12-27",
+      "verification": "VERIFIED_OFFICIAL",
+      "covers": [
+        "iit.selfemployed.halfReduction",
+        "surtax.small.halfReduction"
+      ]
+    },
+    {
+      "id": "vat-law-2026",
+      "type": "official_release",
+      "citation": "中华人民共和国增值税法",
+      "title": "中华人民共和国增值税法（主席令第四十一号）",
+      "issuer": "全国人大常委会",
+      "url": "https://www.gov.cn/yaowen/liebiao/202412/content_6994557.htm",
+      "publishedAt": "2024-12-25",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": null,
+      "verifiedAt": "2026-12-27",
+      "verification": "VERIFIED_OFFICIAL",
+      "covers": [
+        "vat.law.effectiveDate",
+        "vat.small.statutoryRate"
+      ]
+    },
+    {
+      "id": "ck-2011-17",
+      "type": "official_release",
+      "citation": "财会[2011]17号",
+      "title": "小企业会计准则",
+      "issuer": "财政部",
+      "url": "https://kjs.mof.gov.cn/zhengcefabu/201110/t20111018_497866.htm",
+      "publishedAt": "2011-10-18",
+      "effectiveFrom": "2013-01-01",
+      "effectiveUntil": null,
+      "verifiedAt": "2026-12-27",
+      "verification": "VERIFIED_STRUCTURAL",
+      "covers": [
+        "coa.smallEnterprise"
+      ]
+    },
+    {
+      "id": "ck-2006-3",
+      "type": "official_release",
+      "citation": "财会[2006]3号",
+      "title": "企业会计准则——应用指南（含会计科目和主要账务处理）",
+      "issuer": "财政部",
+      "url": "https://kjs.mof.gov.cn/zhuantilanmu/qiyehuiji/200711/t20071126_49440.htm",
+      "publishedAt": "2006-02-15",
+      "effectiveFrom": "2007-01-01",
+      "effectiveUntil": null,
+      "verifiedAt": "2026-12-27",
+      "verification": "VERIFIED_STRUCTURAL",
+      "covers": [
+        "coa.enterprise"
+      ]
+    },
+    {
+      "id": "ck-2016-22",
+      "type": "official_release",
+      "citation": "财会[2016]22号",
+      "title": "增值税会计处理规定",
+      "issuer": "财政部",
+      "url": "https://kjs.mof.gov.cn/zhengcefabu/201612/t20161214_2471456.htm",
+      "publishedAt": "2016-12-03",
+      "effectiveFrom": "2016-12-03",
+      "effectiveUntil": null,
+      "verifiedAt": "2026-12-27",
+      "verification": "VERIFIED_STRUCTURAL",
+      "covers": [
+        "coa.accountRename.5403"
+      ]
+    },
+    {
+      "id": "cas-directory",
+      "type": "official_release",
+      "citation": "中国注册会计师审计准则（CAS）目录",
+      "title": "中国注册会计师审计准则编号目录",
+      "issuer": "中国注册会计师协会",
+      "url": "https://www.cicpa.org.cn",
+      "publishedAt": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "verifiedAt": "2026-12-27",
+      "verification": "VERIFIED_STRUCTURAL",
+      "casNumbers": [
+        1111,
+        1121,
+        1131,
+        1141,
+        1151,
+        1153,
+        1211,
+        1221,
+        1231,
+        1251,
+        1311,
+        1312,
+        1313,
+        1332,
+        1341,
+        1501,
+        1502,
+        1503
+      ]
+    }
+  ],
+  "claimChecks": [
+    {
+      "id": "cc-01",
+      "anchor": "mof-2026-10",
+      "claim": "vat.small.threshold.month",
+      "skill": "shared/tax-rates-reference/SKILL.md",
+      "pattern": "月销售额\\s*≤\\s*\\*\\*(10)万元\\*\\*",
+      "expected": "10",
+      "unit": "CNY/month",
+      "note": "月销售额起征点 10 万元",
+      "authorityValue": "100000 CNY/month（月销售额起征点 10 万元）"
+    },
+    {
+      "id": "cc-02",
+      "anchor": "mof-2026-10",
+      "claim": "vat.small.threshold.quarter",
+      "skill": "shared/tax-rates-reference/SKILL.md",
+      "pattern": "季销售额\\s*≤\\s*\\*\\*(30)万元\\*\\*",
+      "expected": "30",
+      "unit": "CNY/quarter",
+      "note": "季销售额起征点 30 万元",
+      "authorityValue": "300000 CNY/quarter（季销售额起征点 30 万元）"
+    },
+    {
+      "id": "cc-03",
+      "anchor": "mof-2026-10",
+      "claim": "vat.small.rate.reduced",
+      "skill": "shared/tax-rates-reference/SKILL.md",
+      "pattern": "\\*\\*(1%)\\*\\*\\s*\\|\\s*普适征收率",
+      "expected": "1%",
+      "unit": "rate",
+      "note": "3% 征收率减按 1%",
+      "authorityValue": "3% 征收率减按 1%"
+    },
+    {
+      "id": "cc-04",
+      "anchor": "mof-2026-10",
+      "claim": "vat.small.rate.reduced",
+      "skill": "business/vat-accounting/SKILL.md",
+      "pattern": "小规模纳税人\\s*(1%)\\s*征收率优惠",
+      "expected": "1%",
+      "unit": "rate",
+      "note": "vat-accounting 中的同一政策引用",
+      "authorityValue": "3% 征收率减按 1%"
+    },
+    {
+      "id": "cc-05",
+      "anchor": "mof-2026-10",
+      "claim": "vat.small.threshold.month",
+      "skill": "business/vat-accounting/SKILL.md",
+      "pattern": "月销售额≤(10)万免税政策延续至\\s*2027年12月31日",
+      "expected": "10",
+      "unit": "CNY/month",
+      "note": "10 号公告口径",
+      "authorityValue": "100000 CNY/month"
+    },
+    {
+      "id": "cc-06",
+      "anchor": "vat-law-2026",
+      "claim": "vat.law.effectiveDate",
+      "skill": "business/vat-accounting/SKILL.md",
+      "pattern": "中华人民共和国增值税法[^\\n]*\\((2026年1月1日)施行\\)",
+      "expected": "2026年1月1日",
+      "unit": "date",
+      "note": "增值税法施行日",
+      "authorityValue": "2026-01-01 施行"
+    },
+    {
+      "id": "cc-07",
+      "anchor": "mof-2023-12",
+      "claim": "iit.selfemployed.halfReduction",
+      "skill": "shared/tax-rates-reference/SKILL.md",
+      "pattern": "年应纳税所得额≤(200)万部分",
+      "expected": "200",
+      "unit": "CNY/year",
+      "note": "个体户经营所得减半征收上限",
+      "authorityValue": "2000000 CNY/year（年应纳税所得额 ≤200 万）"
+    },
+    {
+      "id": "cc-08",
+      "anchor": "ck-2016-22",
+      "claim": "coa.accountRename.5403",
+      "skill": "business/chart-of-accounts/SKILL.md",
+      "pattern": "\\|\\s*\\*\\*(5403)\\*\\*\\s*\\|\\s*\\*\\*(营业税金及附加)\\*\\*",
+      "expected": "税金及附加",
+      "unit": "accountName",
+      "note": "财会[2016]22号 后已改名为「税金及附加」；本地权威账套用新名，技能包用旧名",
+      "authorityValue": "财会[2016]22号 后科目改名为「税金及附加」",
+      "captureGroup": 2
+    }
+  ],
+  "localAuthority": {
+    "id": "zi-local-subject-authority",
+    "snapshot": "subject-authority.json",
+    "source": "账套内科目表快照，由 SELECT-only 只读账号导出；数据出处见 THIRD_PARTY_NOTICES.md",
+    "standard": "小企业会计准则",
+    "precedence": "账套内权威，优先于技能包科目表",
+    "refreshCommand": "由只读账号重新导出科目表并覆盖 subject-authority.json，再重跑 verify.py（见 README「事实源刷新」）"
+  },
+  "skillPackage": {
+    "id": "accounting-skills-package",
+    "path": null,
+    "commit": "9ace803",
+    "expectedSkillCount": 25,
+    "license": "MIT",
+    "digestFile": "skill-digest.json",
+    "resolution": "--skills > ZI_SKILLS_DIR > skillPackage.path（三者皆空时校验器报错退出，不猜测路径）"
+  },
+  "integration": {
+    "repository": "zervi-intelligence",
+    "role": "辅助校验工具，不属于 contracts/ 跨语言契约边界",
+    "contractImpact": "none：不新增 MCP 工具、不改 tool-catalog.json / digest / governance.json",
+    "ciImpact": "none：不接入 verify/run.sh 与 .github/workflows/verify.yml，26/26 机制验证保持原样",
+    "gatePrerequisite": "接入 CI 门禁须等 G2 收敛且 D3 内核归属拍板；当前 G2 仍 FAIL、ADR-0002 暂不写",
+    "scheduledRun": "自动化 2e87df54-0ab7-4eaa-aa73-2a7c5a311601，FREQ=MONTHLY;BYMONTHDAY=1,15;BYHOUR=9;BYMINUTE=0"
+  }
+}

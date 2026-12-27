@@ -49,7 +49,9 @@ curl -H 'Mcp-Method: tools/list' -H 'Content-Type: application/json' \
 | `python/` | `zi_contract.py`（迷你 JSON Schema 校验器）、`zi_governance.py`（治理内核）、`server.py`、单测 |
 | `rust/` | `contract.rs`（独立契约断言 + digest）、`governance.rs`（HMAC/审计/幂等）、`main.rs`（网关） |
 | `verify/` | `e2e.py`（26 个用例）、`run.sh`（一键） |
+| `tools/skill-authority/` | 辅助工具：技能包 `SKILL.md` ↔ 权威发布 内容/时效性校验（**不属契约边界、不接 CI 门禁**），见 `docs/SKILL_AUTHORITY_INTEGRATION.md` |
 | `docs/MECHANISM.md` | 机制落地细节、错误码、验证映射、生产前需替换项 |
+| `THIRD_PARTY_NOTICES.md` | 第三方授权与数据出处声明 |
 
 ## 已验证（26/26，2026-12-26）
 
@@ -71,6 +73,7 @@ curl -H 'Mcp-Method: tools/list' -H 'Content-Type: application/json' \
 - 无 TLS、无真实身份体系（审计 `actor` 是层名/审批人字符串），未接 SaaS 多租户。
 - `requestState` 密钥由环境变量注入，仓内不含任何真实密钥。
 - `server/discover` 与 `tools/list` 只验证可缓存性，未实现 `server/discover` 的完整发现协商。
+- `tools/skill-authority/` 是**独立辅助校验工具**：不改变 `contracts/` 契约真源、不进 `verify/run.sh` 的 26 项 e2e、不接 CI 门禁；接入门禁须等 G2 收敛 + D3 拍板。
 
 ## 下一步（M1 之前）
 
