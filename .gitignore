@@ -3,6 +3,7 @@ run/*.jsonl
 run/*.log
 run/*.pid
 run/skill-authority/
+run/accounting-lab/
 __pycache__/
 *.pyc
 .DS_Store
