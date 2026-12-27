@@ -2,6 +2,7 @@ rust/target/
 run/*.jsonl
 run/*.log
 run/*.pid
+run/skill-authority/
 __pycache__/
 *.pyc
 .DS_Store
